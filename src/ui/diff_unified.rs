@@ -1539,6 +1539,19 @@ mod remote_comments_snapshot_tests {
     }
 
     #[test]
+    fn should_extend_cursor_line_highlight_across_file_header_fill() {
+        let mut app = make_revision_app(vec![header_only_diff_file_at("src/a.rs")]);
+        app.cursor_line_highlight = true;
+        app.diff_state.cursor_line = 0;
+        let buffer = draw_unified_diff(&mut app);
+        let inner = app.diff_inner_area.unwrap();
+        // The header text is short, so the right edge is fill. The highlight has to reach it.
+        let right = &buffer[(inner.right() - 1, inner.y)];
+        assert_eq!(right.symbol(), "═");
+        assert_eq!(right.bg, app.theme.cursor_line_bg, "{}", body_text(&buffer));
+    }
+
+    #[test]
     fn should_not_overwrite_wrapped_file_header_text_with_fill() {
         // Word wrapping breaks at the space, so how much of the last row is
         // text depends on the path length; sweep the boundary.

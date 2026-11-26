@@ -1,7 +1,7 @@
 use ratatui::{
     Frame,
     layout::Rect,
-    style::{Modifier, Style},
+    style::{Color, Modifier, Style},
     text::{Line, Span},
 };
 
@@ -1321,7 +1321,11 @@ pub(super) fn paint_file_header_fill(frame: &mut Frame, ctx: &DiffOverlayPaint) 
                 let cell = &mut frame.buffer_mut()[(x, y)];
                 cell.set_char('═');
                 cell.set_fg(fg);
-                cell.set_bg(panel_bg);
+                // Keep a bg that is already there: the cursor line highlight covers the whole row, and the
+                // fill would cut it short where the header text ends.
+                if cell.bg == Color::Reset {
+                    cell.set_bg(panel_bg);
+                }
                 x += 1;
             }
         }
